@@ -1,0 +1,55 @@
+algorithm: "hybrid"        # options: dqn, ga, hybrid
+total_epochs: 100             # number of schedule epochs to run
+seed: 42
+device: "cpu"              # or "cuda"
+save_dir: "runs/default"
+csv_log: "runs/default/training_log.csv"
+render:
+  enabled: true             # set true to see the arm move while training
+  every_n_steps: 2          # render cadence to avoid huge slowdowns
+  block_on_show: false      # block at end of training with final frame
+
+env:
+  n_links: 5                # you can switch this anytime
+  step_gain: 0.05           # radians per action unit
+  include_dxdy: true        # include fingertip-target vector in state
+  include_lengths: true     # include link lengths in state
+  episode_len: 150
+  target_tolerance: 0.02    # fraction of total arm length
+  action_codebook: "single_joint_pm1"   # {single_joint_pm1, all_joints_pm1}
+  joint_limit: 3.14159
+  length_min: 0.1
+  length_max: 0.1
+  fixed_lengths: false
+
+reward:
+  w_dist: 1.0
+  w_action: 0.01
+  success_bonus: 1.0
+
+dqn:
+  gamma: 0.99
+  lr: 3e-4
+  buffer_size: 50000
+  batch_size: 128
+  start_steps: 1000
+  train_every: 1
+  target_update_every: 250
+  eps_start: 1.0
+  eps_end: 0.05
+  eps_decay_steps: 20000
+
+ga:
+  population: 24
+  elite_frac: 0.2
+  mutation_std: 0.02
+  episodes_per_agent: 2
+
+schedule:
+  - algo: dqn
+    epochs: 10
+    steps_per_epoch: 1500
+  - algo: ga
+    epochs: 1
+    steps_per_epoch: 1
+    repeat: true
